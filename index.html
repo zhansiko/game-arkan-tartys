@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Арқан тартыс</title>
+<style>
+body {margin:0; font-family:Arial; background:#f0f4f8;}
+header {text-align:center;}
+header img {width:80%; max-width:700px; margin-top:10px; transition: transform 0.3s;}
+.rope-container {position:relative; width:80%; max-width:700px; margin:0 auto;}
+#marker {width:30px; height:30px; background:red; border-radius:50%; position:absolute; top:50%; transform:translate(-50%,-50%); transition:0.3s;}
+#timer {font-size:24px; font-weight:bold; margin:10px;}
+
+.game-container {display:flex; margin-top:20px; height:350px;}
+.team {width:50%; padding:20px; box-sizing:border-box; position:relative;}
+.team-left {background:#e3f2fd;}
+.team-right {background:#ffe0e0;}
+.question {font-size:20px; margin-bottom:15px;}
+.answers button {display:block; width:80%; margin:5px auto; padding:10px; font-size:16px; cursor:pointer;}
+.score {position:absolute; top:10px; font-size:20px; font-weight:bold;}
+.score-left {left:10px;}
+.score-right {right:10px;}
+</style>
+</head>
+<body>
+
+<header>
+<img id="rope-img" src="https://i.ibb.co.com/Pzz6mnNF/Whats-App-Image-2026-02-17-at-20-50-31.jpg" alt="Канат">
+<div class="rope-container">
+<div id="marker"></div>
+</div>
+<div id="timer">Уақыт: 15</div>
+</header>
+
+<div class="game-container">
+<div class="team team-left">
+<h2>Топ 1</h2>
+<div class="score score-left" id="score-left">0</div>
+<div class="question" id="question-left">Сұрақ 1</div>
+<div class="answers" id="answers-left"></div>
+</div>
+
+<div class="team team-right">
+<h2>Топ 2</h2>
+<div class="score score-right" id="score-right">0</div>
+<div class="question" id="question-right">Сұрақ 1</div>
+<div class="answers" id="answers-right"></div>
+</div>
+</div>
+
+<script>
+// ===== 24 вопроса можно редактировать прямо здесь =====
+const questions = [
+{q:"Анафилактикалық шоктың негізгі диагностикалық критерийі:", answers:["Дене қызуының жоғарылауы","САҚ 100 мм с.б. төмендеуі","САҚ 90 мм с.б. төмендеуі","Пульстің баяулауы ғана"], correct:2},
+{q:"Ангионевроздық ісіну дегеніміз:", answers:["Терінің қышынумен жүретін қабынуы","Тері және тері асты қабаттарының ісінуімен сипатталатын ауру","Іріңді тері зақымдануы","Тамырішілік тромбоз"], correct:1},
+{q:"Анафилаксия көбінесе триггермен әрекеттескеннен кейін:", answers:[" 24 сағаттан соң","3–5 сағаттан соң","Бірнеше минуттан 1 сағатқа дейін","2–3 күннен кейін"], correct:2},
+{q:"Ангионевроздық ісінудің жиі себептерінің бірі:", answers:["Вирустық инфекциялар","СЕҚҚП және бактерияға қарсы препараттар","Суық тию немесе ыстық ауа","Физикалық жүктеме"], correct:1},
+{q:"Анафилаксияның 1-дәрежесіне тән:", answers:["Коллапс","Бронхоспазм","Эритема, есекжем","Тыныс тоқтауы"], correct:2},
+{q:"Есекжемге тән негізгі морфологиялық элемент:", answers:["қышитын, ізсіз жоғалатын күлдіреуіктер ","Пустула","Везикула","Тері асты инфильтраты"], correct:0},
+{q:"Қай белгі 3-дәрежелі анафилаксияға тән?", answers:[" Терінің қышуы","Орташа гипотензия"," Коллапс, аритмия, айқын бронхоспазм","Тек жүрек айну, мазасыздық"], correct:2},
+{q:"Көмей ісінуінің клиникалық белгісі:", answers:["Терінің бозаруы, тұншығу","Жөтел, дауыстың қырылуы, стридорозды тыныс","Іштің ауруы","Гипоксия, цианоз"], correct:1},
+{q:"4-дәрежелі анафилаксия:", answers:["Жеңіл терілік көріністер","Тыныс алу немесе қан айналымының тоқтауы","Қысқа мерзімді гипотензия, қалыпқа келу","Қайталамалы есекжем"], correct:1},
+{q:"Квинке.Асқазан-ішек жолының ісінуі көрінеді:", answers:["Бас ауруымен, естен тану","Жөтелмен, қақырық ","Ішек шаншуымен, жүрек айнуымен, құсумен","Тершеңдікпен , салқын тер болу"], correct:2},
+{q:"Жедел есекжемге тән белгі:", answers:["Тері деңгейінен көтеріңкі ашық қызыл күлдіреуіктер","Тыртық қалдыру","Қабыршақтану","Тек пигментация"], correct:0},
+{q:"Квинке. Физикалық тексеруде ісіну учаскесі:", answers:["Жұмсақ, басқанда шұңқыр қалады, шектелген","Тығыз, шектелген, басқанда шұңқыр қалмайды","Қызарып, іріңдейді","Ауырсынусыз және анық шекарасыз"], correct:1},
+{q:"Есекжем.Зертханалық көрсеткіштердің бірі:", answers:["Лейкопения","Тромбоцитоз","Анемия","Эозинофилия"], correct:3},
+{q:"Ангионевроздық ісіну көбінесе дамиды:", answers:["Тек ішкі ағзаларда","Ерінде, бетте, маңдайда, аяқ-қолдың дорсальды бетінде","Тек арқада, мойында","Тек алақанда мен аяқ ұштары , көз қабақтары"], correct:1},
+{q:"Анафилаксия. ABCDE алгоритміндегі “A” нені білдіреді?", answers:["Артериялық қысым өзгерісі","Аритмия","Тыныс алу жолдарының өткізгіштігі","Анальгезия"], correct:2},
+{q:"Квинке. Аспаптық тексеруде жиі анықталады:", answers:["Брадикардия","Тахикардия","Гипертермия","Гипергликемия"], correct:1},
+{q:"Анафилаксия кезіндегі гипотензия көбінесе байланысты:", answers:["Миокард инфарктімен","Тамырлардың кеңеюі","Гипогликемиямен","Гипертермиямен"], correct:1},
+{q:"Есекжем.2-буындағы антигистаминдік препарат:", answers:["Лоратадин","Адреналин","Инсулин","Преднизолон"], correct:0},
+{q:"Анафилаксия Рецидивті ағымға тән:", answers:["Бір рет болып, толық жазылу","Алғашқы белгілер жеңілдегеннен кейін шоктың қайта дамуы","Тек терілік симптомдар болып жазылу","Емге жақсы жауап беру, тез қалыпқа келу"], correct:1},
+{q:"Квинке. Жедел кезеңде бірінші енгізілетін антигистаминді препарат:", answers:["Лоратадин","Цетиризин","Хлоропирамин","Димедрол"], correct:2},
+{q:"Анафилаксия кезіндегі оттегі терапиясы:", answers:["2 л/мин жеткілікті","Қажет емес","Тек интубациядан кейін беріледі",">10 л/мин жоғары"], correct:3},
+{q:"Квинке.Глюкокортикостероид ретінде қолданылады:", answers:["Дексаметазон тек бұлшықетке","Преднизолон","Инсулин","Адреналин"], correct:1},
+{q:"Ағымы бойынша есекжем жіктеледі:", answers:["Инфекциялық және инфекциялық емес","Аллергиялық және аллергиялық емес","Жергілікті және жайылған","Жедел (6 аптаға дейін) және созылмалы"], correct:3},
+{q:"Дәрі-дәрмексіз емдеудің негізі:", answers:["Гипоаллергендік емдәм (№7 стол)","Серуендеу, 4 стол диета","Ақуызды шектеу","Тұзды тағамды азайту"], correct:0},
+
+// добавь остальные до 24
+];
+
+let current = 0;
+let ropePosition = 50; // 0 - левый край, 100 - правый край
+let scoreLeft = 0;
+let scoreRight = 0;
+let countdown;
+
+const marker = document.getElementById("marker");
+const ropeImg = document.getElementById("rope-img");
+const timerEl = document.getElementById("timer");
+
+function updateMarker(){
+    marker.style.left = ropePosition+"%";
+    ropeImg.style.transform = `rotate(${(ropePosition-50)/2}deg)`;
+}
+
+function loadQuestion(){
+    if(current >= questions.length){
+        alert("Ойын аяқталды!\nТоп 1: "+scoreLeft+" ұпай\nТоп 2: "+scoreRight+" ұпай");
+        return;
+    }
+    const q = questions[current];
+    document.getElementById("question-left").innerText = q.q;
+    document.getElementById("question-right").innerText = q.q;
+
+    // создаём кнопки для обеих команд
+    createButtons("left", q);
+    createButtons("right", q);
+
+    startTimer();
+    answered = {left:false,right:false};
+}
+
+function createButtons(team,q){
+    const container = document.getElementById("answers-"+team);
+    container.innerHTML="";
+    q.answers.forEach((ans,i)=>{
+        let btn = document.createElement("button");
+        btn.innerText = ans;
+        btn.onclick = ()=>submitAnswer(team,i);
+        container.appendChild(btn);
+    });
+}
+
+let answered = {left:false,right:false};
+
+function startTimer(){
+    let time = 15;
+    timerEl.innerText = "Уақыт: "+time;
+    clearInterval(countdown);
+    countdown = setInterval(()=>{
+        time--;
+        timerEl.innerText = "Уақыт: "+time;
+        if(time<=0){
+            clearInterval(countdown);
+            nextQuestion();
+        }
+    },1000);
+}
+
+function submitAnswer(team,index){
+    if(answered[team]) return; // не больше одного раза
+    answered[team]=true;
+    const q = questions[current];
+
+    if(index===q.correct){
+        if(team=="left"){ropePosition -=5; scoreLeft++;}
+        if(team=="right"){ropePosition +=5; scoreRight++;}
+        updateMarker();
+        document.getElementById("score-left").innerText = scoreLeft;
+        document.getElementById("score-right").innerText = scoreRight;
+    }
+
+    // если обе команды ответили, следующий вопрос
+    if(answered.left && answered.right){
+        clearInterval(countdown);
+        setTimeout(nextQuestion,500);
+    }
+}
+
+function nextQuestion(){
+    current++;
+    loadQuestion();
+}
+
+updateMarker();
+loadQuestion();
+</script>
+
+</body>
+</html>
+
